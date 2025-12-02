@@ -1,10 +1,19 @@
+import { api } from "@/convex/_generated/api";
 import { useTheme } from "@/hooks/useTheme";
+import { useMutation, useQuery } from "convex/react";
 import { Link } from "expo-router";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function Index() {
 
   const { toggleDarkMode } = useTheme();
+
+  const todos = useQuery(api.todos.getTodos)
+  console.log(todos);
+
+  const addTodo = useMutation(api.todos.addTodo)
+
+  const toggleTodo = useMutation(api.todos.toggleTodo)
 
   return (
     <View
@@ -14,6 +23,17 @@ export default function Index() {
       <Link href={'/settings'} >about page</Link>
       <TouchableOpacity onPress={toggleDarkMode}>
         <Text>toggle theme</Text>
+      </TouchableOpacity>
+
+      <FlatList data={todos} renderItem={
+        ({ item }) => (
+          <TouchableOpacity onPress={() => toggleTodo({ id: item._id })}>
+            <Text>{item.text}</Text>
+          </TouchableOpacity>
+        )
+      } />
+      <TouchableOpacity onPress={() => addTodo({ text: 'new todo' })}>
+        <Text>add todo</Text>
       </TouchableOpacity>
     </View>
   );
