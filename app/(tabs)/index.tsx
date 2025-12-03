@@ -1,12 +1,17 @@
+import { createHomeStyles } from "@/assets/styles/home.style";
+import Header from "@/components/Header";
 import { api } from "@/convex/_generated/api";
 import { useTheme } from "@/hooks/useTheme";
 import { useMutation, useQuery } from "convex/react";
-import { Link } from "expo-router";
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar, Text, TouchableOpacity } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
 
-  const { toggleDarkMode } = useTheme();
+  const { toggleDarkMode, colors } = useTheme();
+
+  const styles = createHomeStyles(colors);
 
   const todos = useQuery(api.todos.getTodos)
   console.log(todos);
@@ -16,34 +21,15 @@ export default function Index() {
   const toggleTodo = useMutation(api.todos.toggleTodo)
 
   return (
-    <View
-      style={styles.screen}
-    >
-      <Text>Edit app/index.tsx to edit this screen.</Text>
-      <Link href={'/settings'} >about page</Link>
-      <TouchableOpacity onPress={toggleDarkMode}>
-        <Text>toggle theme</Text>
-      </TouchableOpacity>
-
-      <FlatList data={todos} renderItem={
-        ({ item }) => (
-          <TouchableOpacity onPress={() => toggleTodo({ id: item._id })}>
-            <Text>{item.text}</Text>
-          </TouchableOpacity>
-        )
-      } />
-      <TouchableOpacity onPress={() => addTodo({ text: 'new todo' })}>
-        <Text>add todo</Text>
-      </TouchableOpacity>
-    </View>
+    <LinearGradient colors={colors.gradients.background} style={styles.container}>
+      <StatusBar barStyle={colors.statusBarStyle} />
+      <SafeAreaView style={styles.container} >
+        <Header />
+        <Text>Edit app/index.tsx to edit this screen.</Text>
+        <TouchableOpacity onPress={toggleDarkMode}>
+          <Text>toggle theme</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    </LinearGradient>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: '#ff6',
-  }
-})
